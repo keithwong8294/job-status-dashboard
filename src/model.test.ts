@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildApplications, inGroup, isExpired, leadsInApplications, weekly, withEditedStatus, type Application, type Lead, type Status } from './model'
+import { buildApplications, inGroup, isExpired, leadsInApplications, weekly, withEditedStatus, withLeadDetails, type Application, type Lead, type Status } from './model'
 import type { Category, EmailRecord } from './types'
 
 const day = 864e5
@@ -87,5 +87,14 @@ describe('leads already applied to', () => {
     const leads = [lead('Analyst', 'Solo Co'), lead('Analyst', 'Big Co'), lead('Engineer', 'Big Co')]
     const found = leadsInApplications(leads, [applied('Solo Co'), applied('Big Co')], key)
     expect([...found.keys()]).toEqual(['Analyst|Solo Co'])
+  })
+
+  it('fills pay, location and title from the matching job alert', () => {
+    const pay = { text: '$70K - $85K a year', minAnnual: 70000, maxAnnual: 85000 }
+    const leads = [{ ...lead('Data Analyst', 'Wilson Elser'), pay, location: 'New York, NY' }, { ...lead('Office Manager', 'Solo Co'), pay }]
+    const [withTitle, noTitle, other] = withLeadDetails([applied('Wilson Elser', 'Data Analyst'), applied('Solo Co'), applied('Nobody')], leads, key)
+    expect(withTitle).toMatchObject({ pay, location: 'New York, NY', title: 'Data Analyst' })
+    expect(noTitle).toMatchObject({ pay, title: 'Office Manager' })
+    expect(other.pay).toBeUndefined()
   })
 })

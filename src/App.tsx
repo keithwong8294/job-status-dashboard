@@ -20,6 +20,7 @@ import {
   STATUS_LABELS,
   weekly,
   withEditedStatus,
+  withLeadDetails,
   type Application,
   type Filters,
   type Lead,
@@ -237,8 +238,11 @@ export default function App() {
     if (!demo) await setMeta('profile', p)
   }
 
-  const applications = useMemo(() => withEditedStatus(buildApplications(records), appStatus), [records, appStatus])
   const leads = useMemo(() => buildLeads(records), [records])
+  const applications = useMemo(
+    () => withLeadDetails(withEditedStatus(buildApplications(records), appStatus), leads, titleKey),
+    [records, appStatus, leads],
+  )
   const openLeads = useMemo(() => {
     const { place } = leadPlacer(leads, applications, leadStatus, profile)
     return leads.filter((l) => isCounted(place(l))).length

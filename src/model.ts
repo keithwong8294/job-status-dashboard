@@ -270,6 +270,25 @@ export function leadsInApplications(leads: Lead[], apps: Application[], titleKey
   return found
 }
 
+/**
+ * Confirmation emails ("your application was sent to Acme") rarely say the pay,
+ * but a job alert for the same opening often does: fill pay, location and
+ * title from the matching lead when the application's own emails left them out.
+ */
+export function withLeadDetails(apps: Application[], leads: Lead[], titleKey: (t?: string) => string): Application[] {
+  const byApp = new Map<Application, Lead[]>()
+  for (const [key, app] of leadsInApplications(leads, apps, titleKey)) {
+    const lead = leads.find((l) => l.key === key)
+    if (lead) byApp.set(app, [...(byApp.get(app) ?? []), lead])
+  }
+  return apps.map((a) => {
+    const found = byApp.get(a)
+    if (!found || (a.pay && a.location && a.title)) return a
+    const pick = <K extends 'pay' | 'location' | 'title'>(k: K) => a[k] ?? found.find((l) => l[k])?.[k]
+    return { ...a, pay: pick('pay'), location: pick('location'), title: pick('title') }
+  })
+}
+
 export interface Filters {
   title: string
   location: string
