@@ -419,3 +419,20 @@ describe('replies matched to their confirmation', () => {
     expect(app).toMatchObject({ appliedOn: Date.UTC(2026, 10, 5), appliedGuessed: true })
   })
 })
+
+describe('application funnel emails with an ad for other roles', () => {
+  it('reads the job from the subject and ignores the "up to $200/hr" plug', () => {
+    const raw: RawEmail = {
+      ...mail('notifications@ceipalmail.com', 'Next step: Complete your Human Data Manager, New Grad (Remote) application'),
+      fromName: 'Crewlia',
+      body:
+        'Hi KEITH,\n\nThank you for your interest in Human Data Manager, New Grad (Remote). Your application is almost complete.\n\n' +
+        'Complete your application here: https://jobs.example.com/post/1\n\n' +
+        'P.S. Looking for similar roles? Explore more opportunities matched to your profile and region here, including hourly projects paying up to $200/hr and full-time roles.',
+    }
+    const r = toRecord(raw)
+    expect(r.job.title).toBe('Human Data Manager, New Grad')
+    expect(r.job.company).toBe('Crewlia')
+    expect(r.job.pay).toBeUndefined()
+  })
+})

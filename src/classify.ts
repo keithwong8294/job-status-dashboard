@@ -226,6 +226,8 @@ function withoutFooter(text: string): string {
 // ---------- job details for application / response / rejection ----------
 
 const SUBJECT_PATTERNS: RegExp[] = [
+  // "Next step: Complete your Human Data Manager, New Grad (Remote) application"
+  /^next steps?: (?:complete|finish|finalize) your (?<title>.+?)(?: \((?:remote|hybrid|on-?site)\))? application$/i,
   // Indeed: "New Message from Acme, LLC - Help Desk Specialist"
   /^new message from (?<company>.+?) - (?<title>.+)$/i,
   // Handshake: "Application sent to Acme — here's what's next"
@@ -321,11 +323,15 @@ export function extractJob(raw: RawEmail, source: Source): Job {
     }
   }
   // Board confirmations end with other jobs ("Apply to similar jobs"), whose details aren't this one's.
-  const own = (s: string) => s.split(/\b(?:apply to similar jobs|similar jobs|jobs you might like|recommended jobs|more jobs for you)\b/i)[0]
+  // A "P.S. Looking for similar roles? …paying up to $200/hr" plug is the sender's ad, not this job's pay.
+  const own = (s: string) =>
+    s.split(/\b(?:apply to similar jobs|similar jobs|similar roles|jobs you might like|recommended jobs|more jobs for you|more opportunities)\b|\bP\.\s?S\.?(?=\s)/i)[0]
   const body = withoutFooter(`${own(raw.snippet)}\n${own(raw.body.slice(0, 4000))}`)
   for (const re of BODY_COMPANY) {
     if (job.company) break
     job.company = cleanCompany(body.match(re)?.groups?.company)
+    // "Thank you for your interest in Human Data Manager, New Grad" names the job, not the company.
+    if (job.company && job.title && job.title.toLowerCase().startsWith(job.company.toLowerCase())) job.company = undefined
   }
   if (!job.company && source === 'direct') job.company = senderCompany(raw)
   // Body first: the snippet is cut off mid-sentence ("…position(s): R1093741").
