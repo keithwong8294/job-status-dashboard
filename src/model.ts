@@ -4,11 +4,12 @@ import type { Category, EmailRecord, Job, Pay, Source } from './types'
  * Where an application stands. Emails set all but "removed", which only you
  * can set; you can override any of them by hand.
  */
-export type Status = 'applied' | 'action' | 'interview_waiting' | 'rejected' | 'interview_rejected' | 'interview_offer' | 'scam' | 'removed'
+export type Status = 'applied' | 'action' | 'interview_scheduled' | 'interview_waiting' | 'rejected' | 'interview_rejected' | 'interview_offer' | 'scam' | 'removed'
 
 export const STATUS_LABELS: Record<Status, string> = {
   applied: 'Applied',
   action: 'Action Needed',
+  interview_scheduled: 'Interview Scheduled',
   interview_waiting: 'Interview + Waiting',
   rejected: 'Rejected',
   interview_rejected: 'Interview + Rejection',
@@ -29,10 +30,10 @@ const LEGACY_STATUS: Record<string, Status> = {
 export type StatusGroup = 'all' | 'applied' | 'action' | 'interviews' | 'rejected' | 'scam' | 'removed'
 
 export const STATUS_GROUPS: Record<StatusGroup, { label: string; statuses: Status[] }> = {
-  all: { label: 'All Applications', statuses: ['applied', 'action', 'interview_waiting', 'rejected', 'interview_rejected', 'interview_offer'] },
+  all: { label: 'All Applications', statuses: ['applied', 'action', 'interview_scheduled', 'interview_waiting', 'rejected', 'interview_rejected', 'interview_offer'] },
   applied: { label: 'Awaiting Reply', statuses: ['applied'] },
   action: { label: 'Action Needed', statuses: ['action'] },
-  interviews: { label: 'Interviewed', statuses: ['interview_waiting', 'interview_rejected', 'interview_offer'] },
+  interviews: { label: 'Interviewed', statuses: ['interview_scheduled', 'interview_waiting', 'interview_rejected', 'interview_offer'] },
   rejected: { label: 'Rejected', statuses: ['rejected', 'interview_rejected'] },
   scam: { label: 'Scams', statuses: ['scam'] },
   removed: { label: 'Removed', statuses: ['removed'] },
