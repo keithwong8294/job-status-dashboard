@@ -259,6 +259,8 @@ export default function App() {
   const interviews = groupCount('interviews')
   const rejected = groupCount('rejected')
   const offers = applications.filter((a) => a.status === 'interview_offer').length
+  const scheduled = applications.filter((a) => a.status === 'interview_scheduled').length
+  const waiting = applications.filter((a) => a.status === 'interview_waiting').length
   const afterInterview = applications.filter((a) => a.status === 'interview_rejected').length
   const chart = useMemo(() => weekly(applications, START_DATE), [applications])
   const showGroup = (g: StatusGroup) => {
@@ -341,7 +343,7 @@ export default function App() {
               onClick={() => showGroup('all')}
             />
             <Stat label="Action Needed" value={action} sub="replies waiting on you" tone="warn" onClick={() => showGroup('action')} />
-            <Stat label="Interviews" value={interviews} sub={`${offers} ${offers === 1 ? 'offer' : 'offers'}`} tone="good" onClick={() => showGroup('interviews')} />
+            <Stat label="Interviews" value={interviews} sub={`${scheduled ? `${scheduled} scheduled · ` : ''}${waiting ? `${waiting} waiting · ` : ''}${offers} ${offers === 1 ? 'offer' : 'offers'}`} tone="good" onClick={() => showGroup('interviews')} />
             <Stat
               label="Rejections"
               value={rejected}

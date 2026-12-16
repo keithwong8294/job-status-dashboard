@@ -46,7 +46,7 @@ describe('status from emails', () => {
     ({ id: subject, threadId: 't', from: 'hr@acme.com', fromName: 'Acme', fromDomain: 'acme.com', category, date: start.getTime() + day * 864e5, subject, snippet: '', body: '', job: { company: 'Acme' }, scamSigns: [], leads: [] }) as unknown as EmailRecord
   const status = (...emails: EmailRecord[]) => buildApplications(emails)[0].status
 
-  it('reads the five statuses', () => {
+  it('reads the six statuses', () => {
     expect(status(at('application', 0, 'Thanks for applying'))).toBe('applied')
     expect(status(at('application', 0, 'Thanks for applying'), at('response', 2, 'Please complete this assessment'))).toBe('action')
     expect(status(at('application', 0, 'Thanks for applying'), at('rejection', 2, 'Update on your application'))).toBe('rejected')
@@ -56,6 +56,9 @@ describe('status from emails', () => {
     expect(
       status(at('application', 0, 'Thanks for applying'), at('response', 2, 'Schedule your interview'), at('response', 9, 'We are pleased to offer you the role')),
     ).toBe('interview_offer')
+    expect(
+      status(at('application', 0, 'Thanks for applying'), at('response', 2, 'Schedule your interview'), at('response', 9, 'Thank you for meeting with us today')),
+    ).toBe('interview_waiting')
   })
 
   it('maps statuses saved before the change', () => {
