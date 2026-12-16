@@ -4,11 +4,12 @@ import type { Category, EmailRecord, Job, Pay, Source } from './types'
  * Where an application stands. Emails set all but "removed", which only you
  * can set; you can override any of them by hand.
  */
-export type Status = 'applied' | 'action' | 'rejected' | 'interview_rejected' | 'interview_offer' | 'scam' | 'removed'
+export type Status = 'applied' | 'action' | 'interview_waiting' | 'rejected' | 'interview_rejected' | 'interview_offer' | 'scam' | 'removed'
 
 export const STATUS_LABELS: Record<Status, string> = {
   applied: 'Applied',
   action: 'Action Needed',
+  interview_waiting: 'Interview + Waiting',
   rejected: 'Rejected',
   interview_rejected: 'Interview + Rejection',
   interview_offer: 'Interview + Offer',
@@ -28,10 +29,10 @@ const LEGACY_STATUS: Record<string, Status> = {
 export type StatusGroup = 'all' | 'applied' | 'action' | 'interviews' | 'rejected' | 'scam' | 'removed'
 
 export const STATUS_GROUPS: Record<StatusGroup, { label: string; statuses: Status[] }> = {
-  all: { label: 'All Applications', statuses: ['applied', 'action', 'rejected', 'interview_rejected', 'interview_offer'] },
+  all: { label: 'All Applications', statuses: ['applied', 'action', 'interview_waiting', 'rejected', 'interview_rejected', 'interview_offer'] },
   applied: { label: 'Awaiting Reply', statuses: ['applied'] },
   action: { label: 'Action Needed', statuses: ['action'] },
-  interviews: { label: 'Interviewed', statuses: ['interview_rejected', 'interview_offer'] },
+  interviews: { label: 'Interviewed', statuses: ['interview_waiting', 'interview_rejected', 'interview_offer'] },
   rejected: { label: 'Rejected', statuses: ['rejected', 'interview_rejected'] },
   scam: { label: 'Scams', statuses: ['scam'] },
   removed: { label: 'Removed', statuses: ['removed'] },
@@ -76,6 +77,8 @@ const STATUS_OF: Partial<Record<Category, Status>> = {
 }
 
 const INTERVIEW = /\binterview(?:ed|ing|s)?\b|phone screen|video call|meet with (?:the|our) team/i
+/** A note after the interview ("thanks for meeting with us", "we'll be in touch") means the ball is in their court. */
+const AFTER_INTERVIEW = /\bthank(?:s| you) for (?:taking the time to )?(?:interview(?:ing)?|meeting|speaking|talking) with\b|\bthank(?:s| you) for (?:your|the) (?:time|interest) (?:today|yesterday)\b/i
 const OFFER = /\b(?:pleased|happy|excited|delighted) to (?:extend|offer)\b|\boffer letter\b|\bjob offer\b|\boffer of employment\b/i
 
 /** The status the emails point to, once they're in date order. */
@@ -87,6 +90,7 @@ function statusFromEmails(emails: EmailRecord[]): Status {
   const last = emails.findLast((e) => e.category !== 'application') ?? emails.at(-1)!
   if (last.category === 'rejection') return interviewed ? 'interview_rejected' : 'rejected'
   if (responses.some((e) => OFFER.test(text(e)))) return 'interview_offer'
+  if (last.category === 'response' && AFTER_INTERVIEW.test(text(last))) return 'interview_waiting'
   return STATUS_OF[last.category]!
 }
 
