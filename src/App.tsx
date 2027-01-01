@@ -278,7 +278,7 @@ export default function App() {
         <div>
           <h1 className="brand">
             <Logo />
-            Job Search Dashboard
+            InboxHire
           </h1>
           {!showLanding && (
             <p className="muted status-line">
