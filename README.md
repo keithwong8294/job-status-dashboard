@@ -1,4 +1,4 @@
-# Job search dashboard
+# InboxHire
 
 Tracks a job search straight from Gmail: applications, responses, rejections, and job leads
 from LinkedIn, Indeed and Glassdoor, counted from May 1, 2026. Sort and filter by job title,
